@@ -1,0 +1,303 @@
+<template>
+  <div 
+    class="card m-2 border-0 rounded-3 bg-rose-50" 
+    style="width: 18rem;"
+    :class="[{ 'animate-card': isAnimating }, { 'active-card': quantity > 0 }]">
+    
+    <div class="image-container">
+    
+      <div class="image-wrapper" @click="goToDetails">
+        <img 
+          :src="product.image_desktop"
+          alt="Product Image"
+          class="product-image"
+        />
+        
+       
+        <div class="hover-overlay">
+          <span class="hint-text">👁️ Click to view details</span>
+        </div>
+      </div>
+
+   
+      <div v-if="quantity === 0">
+        <button class="btn add-to-cart-btn" @click="addToCart">
+          <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" fill="none" viewBox="0 0 21 20">
+            <g fill="#C73B0F" clip-path="url(#a)">
+              <path d="M6.583 18.75a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5ZM15.334 18.75a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5ZM3.446 1.752a.625.625 0 0 0-.613-.502h-2.5V2.5h1.988l2.4 11.998a.625.625 0 0 0 .612.502h11.25v-1.25H5.847l-.5-2.5h11.238a.625.625 0 0 0 .61-.49l1.417-6.385h-1.28L16.083 10H5.096l-1.65-8.248Z"/>
+              <path d="M11.584 3.75v-2.5h-1.25v2.5h-2.5V5h2.5v2.5h1.25V5h2.5V3.75h-2.5Z"/>
+            </g>
+            <defs><clipPath id="a"><path fill="#fff" d="M.333 0h20v20h-20z"/></clipPath></defs>
+          </svg>
+          Add to Cart
+        </button>
+      </div>
+
+  
+      <div v-else class="counter-box">
+        <button class="icon-btn" @click="decrease">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="2" fill="none" viewBox="0 0 10 2">
+            <path fill="#fff" d="M0 .375h10v1.25H0V.375Z"/>
+          </svg>
+        </button>
+
+        <span class="quantity">{{ quantity }}</span>
+
+        <button class="icon-btn" @click="increase">
+          <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="none" viewBox="0 0 10 10">
+            <path fill="#fff" d="M10 4.375H5.625V0h-1.25v4.375H0v1.25h4.375V10h1.25V5.625H10v-1.25Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <br>
+    
+    <div class="card-body text-start">
+    
+      <h5 
+        class="card-title fw-semibold text-rose-900 mb-2 product-name" 
+        @click="goToDetails">
+        {{ product.name }}
+        <span class="link-hint">→</span>
+      </h5>
+      
+      <p class="card-text fw-semibold text-red mb-0">
+        ${{ Number(product.price).toFixed(2) }}
+      </p>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useCart } from '@/composables/useCart'
+
+const props = defineProps({
+  product: Object
+})
+
+const router = useRouter()
+
+const { getQuantity, addToCart: addToCartGlobal, updateQuantity } = useCart()
+
+const quantity = computed(() => getQuantity(props.product.id))
+
+const isAnimating = ref(false)
+
+function addToCart(event) {
+  event.stopPropagation()
+  addToCartGlobal(props.product)
+  isAnimating.value = true
+  setTimeout(() => { isAnimating.value = false }, 500)
+}
+
+function increase() {
+  updateQuantity(props.product.id, 1)
+}
+
+function decrease() {
+  updateQuantity(props.product.id, -1)
+}
+
+function goToDetails() {
+  router.push(`/products/${props.product.id}`)
+}
+</script>
+
+<style scoped>
+.bg-rose-50 { background-color: var(--color-rose-50); }
+.text-rose-900 { color: var(--color-rose-900); }
+.text-red { color: var(--color-red); }
+
+.image-container {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  overflow: visible;
+  border-radius: 12px;
+  margin-bottom: 30px;
+}
+
+
+.image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 12px;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+
+.image-wrapper:hover .product-image {
+  transform: scale(1.1);
+}
+
+
+.hover-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: 12px;
+}
+
+.image-wrapper:hover .hover-overlay {
+  opacity: 1;
+}
+
+
+.hint-text {
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  padding: 10px 18px;
+  background: rgba(199, 59, 15, 0.95);
+  border-radius: 8px;
+  transform: translateY(10px);
+  transition: transform 0.3s ease;
+}
+
+.image-wrapper:hover .hint-text {
+  transform: translateY(0);
+}
+.product-name {
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+  padding-bottom: 2px;
+}
+
+
+.product-name::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #C73B0F;
+  transition: width 0.3s ease;
+}
+
+
+.link-hint {
+  opacity: 0;
+  transform: translateX(-5px);
+  transition: all 0.3s ease;
+  color: #C73B0F;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+
+.product-name:hover {
+  color: #C73B0F;
+}
+
+.product-name:hover::after {
+  width: 100%;
+}
+
+.product-name:hover .link-hint {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+
+.add-to-cart-btn {
+  font-weight: 600;
+  background-color: var(--color-rose-50);
+  position: absolute;
+  bottom: -18px; 
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 25px;
+  padding: 6px 16px;
+  width: 150px;
+  z-index: 2;
+  border: 1px solid var(--color-rose-500);
+}
+
+.add-to-cart-btn:hover { 
+  border-color: var(--color-red); 
+  background-color: var(--color-rose-100); 
+  color: var(--color-red); 
+}
+
+.add-to-cart-btn:active { 
+  background-color: var(--color-red); 
+  border-color: var(--color-red); 
+  color: #fff; 
+}
+
+.counter-box {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--color-red);
+  color: #fff;
+  border-radius: 25px;
+  padding: 6px 16px;
+  width: 150px;
+  z-index: 2;
+}
+
+.counter-box .quantity { font-weight: 600; font-size: 16px; }
+
+.icon-btn {
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn svg path { fill: #fff; }
+.icon-btn:hover { border-color: #CAAFA7; }
+.icon-btn:hover svg path { fill: #CAAFA7; }
+
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: none; }
+  50% { transform: scale(1.03); box-shadow: 0 0 20px rgba(199, 59, 15, 0.3); }
+  100% { transform: scale(1); box-shadow: none; }
+}
+
+.animate-card { animation: pulse 0.5s ease; }
+
+.active-card { 
+  border: 1px solid var(--color-red); 
+  box-shadow: 0 0 8px rgba(199, 59, 15, 0.25); 
+}
+</style>
